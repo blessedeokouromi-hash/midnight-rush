@@ -41,6 +41,9 @@ html, body {
   position: absolute; top: 50%; width: 7px; height: 7px; border-radius: 50%;
   background: #555F82; transform: translate(-50%, -50%);
 }
+@media (min-width: 700px) {
+  #progress { bottom: 56px; }
+}
 #progress i.you {
   width: 11px; height: 11px; background: var(--lime);
   box-shadow: 0 0 8px rgba(198,249,31,0.8); z-index: 2;
