@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Midnight Rush",
   "short_name": "Rush",
-  "description": "A neon night traffic racer. Dodge traffic, chain near misses, and race your own ghost.",
+  "description": "A neon night circuit racer. Race 7 rivals, grab nitro, beat your ghost.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

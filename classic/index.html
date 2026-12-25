@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Midnight Rush</title>
+<meta name="description" content="A neon night traffic racer. Dodge traffic, chain near misses, and race your own ghost.">
+<meta name="theme-color" content="#0B1020">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud" class="hidden">
+  <div>
+    <div id="score">0</div>
+    <div id="speed">0 km/h</div>
+  </div>
+</div>
+<div id="combo" class="hidden">NEAR MISS ×1</div>
+<button id="nitro" class="hidden" aria-label="Nitro">NITRO ×1</button>
+
+<div id="menu" class="screen">
+  <h1>MIDNIGHT<br>RUSH</h1>
+  <p class="tag">night traffic racer · race your own ghost</p>
+  <button id="playBtn" class="cta">START ENGINE</button>
+  <div id="best"></div>
+  <p class="hint">tap left / right of the road to change lanes · swipe works too · nitro button bottom right</p>
+</div>
+
+<div id="over" class="screen hidden">
+  <h2>WRECKED</h2>
+  <div id="result"></div>
+  <button id="againBtn" class="cta">RUN IT AGAIN</button>
+  <button id="homeBtn" class="ghost-btn">MENU</button>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>

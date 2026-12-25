@@ -1,29 +1,30 @@
 # Midnight Rush
 
-A neon night traffic racer for phones. Dodge traffic, chain near misses to earn nitro, and race the ghost of your own best run. Built as a fast, installable web app (PWA), designed to be wrapped into an Android package for Google Play.
+A neon night **circuit racer** for phones, built to be wrapped for Google Play. Race 7 rivals over 2 laps of a curving, hilly night circuit, grab nitro pickups, and race the ghost of your own best time.
 
-## Play
+**Play:** https://midnight-rush-two.vercel.app
 
-Open the deployed URL on a phone (or any browser). Tap left/right of the road to change lanes, swipe works too, nitro button bottom right. On desktop: arrow keys / A-D, Space or N for nitro, Enter to start.
+The original endless lane-dodger build is preserved at `/classic`.
+
+## Controls
+
+- Touch: hold the left / right half of the screen to steer; nitro button bottom right.
+- Keyboard: arrows or A/D to steer, Space/N for nitro, Enter to start.
 
 ## How it works
 
-- Pure HTML5 canvas, no frameworks, no build step.
-- Endless 3-lane traffic, speed ramps up over time.
-- Near misses build a combo and charge nitro (2 near misses = 1 charge, max 3).
-- Ghost racing: your best run is recorded (distance + lane over time) and replayed as a translucent ghost car you race every run.
-- Local leaderboard: top 5 runs on your device. No fake data, no invented users.
-- Scores and ghosts live in localStorage only; the privacy policy reflects that (nothing collected).
-
-## Design
-
-Deep midnight navy (#0B1020) with electric lime (#C6F91F), the PLAFY-family premium dark look. No casino imagery, no real money, no gambling mechanics.
+- Pseudo-3D road engine on HTML5 canvas (segment projection, curves, hills, fog, parallax city skyline). No frameworks, no build step, no assets: every car, pole and skyline is drawn in code.
+- Race: countdown start, 7 AI rivals with rubber-banding, live position + lap + progress bar, bump collisions that slow you, overtake popups.
+- Nitro: pickups on track charge it (max 3), it multiplies speed for ~3s.
+- Ghost racing: your best race is recorded (time, distance, steering line) and replayed as a translucent ghost car.
+- Local records: best time and win count on-device (localStorage). No fake data, no invented users.
+- Design: deep midnight navy `#0B1020`, electric lime `#C6F91F`, gold accents. Night sky, moon, twinkling stars, lit city skyline.
 
 ## Roadmap
 
-- Set 2: cloud leaderboard (Supabase), so friends compete for real.
-- Set 3: Android package (TWA wrap) and Google Play listing. Play developer account is a one-time $25 fee; new accounts need a 14-day closed test with 20 testers.
+- Set 3: cloud leaderboard (Supabase) so friends compete for real.
+- Set 4: Android package (TWA wrap) and Google Play listing. The Play developer account is a one-time $25 fee; new accounts need a 14-day closed test with 20 testers.
 
 ## Privacy
 
-See privacy.html. The game collects nothing.
+See privacy.html. The game collects nothing; scores and ghosts stay on your device.

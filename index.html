@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Midnight Rush</title>
-<meta name="description" content="A neon night traffic racer. Dodge traffic, chain near misses, and race your own ghost.">
+<meta name="description" content="A neon night circuit racer. Race 7 rivals, grab nitro, beat your ghost.">
 <meta name="theme-color" content="#0B1020">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -12,28 +12,35 @@
 </head>
 <body>
 <canvas id="game"></canvas>
+<div id="vignette"></div>
 
 <div id="hud" class="hidden">
-  <div>
-    <div id="score">0</div>
+  <div class="hud-tl">
+    <div id="pos">8TH</div>
+    <div id="lap">LAP 1/2</div>
     <div id="speed">0 km/h</div>
   </div>
+  <div class="hud-tr">
+    <div id="time">0:00.0</div>
+    <div id="bestline"></div>
+  </div>
+  <div id="progress"></div>
 </div>
-<div id="combo" class="hidden">NEAR MISS ×1</div>
+<div id="center" class="hidden"></div>
 <button id="nitro" class="hidden" aria-label="Nitro">NITRO ×1</button>
 
 <div id="menu" class="screen">
   <h1>MIDNIGHT<br>RUSH</h1>
-  <p class="tag">night traffic racer · race your own ghost</p>
-  <button id="playBtn" class="cta">START ENGINE</button>
+  <p class="tag">night circuit racer · 2 laps · 7 rivals · race your ghost</p>
+  <button id="playBtn" class="cta">START RACE</button>
   <div id="best"></div>
-  <p class="hint">tap left / right of the road to change lanes · swipe works too · nitro button bottom right</p>
+  <p class="hint">hold left / right of the screen to steer · nitro button bottom right · keyboard arrows + space on desktop</p>
 </div>
 
 <div id="over" class="screen hidden">
-  <h2>WRECKED</h2>
+  <h2 id="overTitle">FINISH</h2>
   <div id="result"></div>
-  <button id="againBtn" class="cta">RUN IT AGAIN</button>
+  <button id="againBtn" class="cta">RACE AGAIN</button>
   <button id="homeBtn" class="ghost-btn">MENU</button>
 </div>
 
