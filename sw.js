@@ -1,4 +1,4 @@
-var CACHE = 'midnight-rush-v7';
+var CACHE = 'midnight-rush-v8';
 var ASSETS = [
   './', './index.html', './styles.css', './game.js', './manifest.json',
   './privacy.html', './icons/icon-192.png', './icons/icon-512.png',

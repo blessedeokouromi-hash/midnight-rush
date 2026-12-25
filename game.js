@@ -923,7 +923,7 @@ function drawCarSprite(seg, car) {
   var s1 = seg.p1.screen, s2 = seg.p2.screen;
   var sw = lerp(s1.w, s2.w, pct);
   var w = sw * 0.45;
-  if (w < 3) return;
+  if (w < 3 || w > W) return;
   var x = lerp(s1.x, s2.x, pct) + sw * car.offset - w / 2;
   var y = lerp(s1.y, s2.y, pct);
   var h = w * 0.75;
@@ -1120,7 +1120,7 @@ function draw(time) {
     var camMod = ((camZraw % trackLength) + trackLength) % trackLength;
     function bucketFor(car) {
       var rel = ((car.z - camMod) % trackLength + trackLength) % trackLength;
-      if (rel >= DRAW_DIST * SEG_LEN) return;
+      if (rel >= DRAW_DIST * SEG_LEN || rel < 140) return;
       var idx = Math.floor((camMod + rel) / SEG_LEN) % segments.length;
       var bn = (idx - baseSegment.index + segments.length) % segments.length;
       if (bn < 1) return;
