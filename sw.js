@@ -1,7 +1,8 @@
-var CACHE = 'midnight-rush-v4';
+var CACHE = 'midnight-rush-v6';
 var ASSETS = [
   './', './index.html', './styles.css', './game.js', './manifest.json',
   './privacy.html', './icons/icon-192.png', './icons/icon-512.png',
+  './assets/vanta.png', './assets/ion.png', './assets/neon.png', './assets/ember.png', './assets/skyline.jpg',
   './classic/', './classic/index.html', './classic/styles.css', './classic/game.js'
 ];
 self.addEventListener('install', function (e) {

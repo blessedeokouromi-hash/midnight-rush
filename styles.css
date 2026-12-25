@@ -127,3 +127,10 @@ h2.lost { color: var(--danger); text-shadow: 0 0 24px rgba(255,77,94,0.35); }
 }
 #scoreName::placeholder { color: rgba(138,148,184,0.6); }
 #saveMsg { font-size: 12px; color: var(--dim); margin-top: 6px; min-height: 16px; }
+
+#menu {
+  background:
+    linear-gradient(180deg, rgba(5,8,16,0.62) 0%, rgba(5,8,16,0.84) 65%, rgba(5,8,16,0.96) 100%),
+    url('assets/skyline.jpg') center / cover no-repeat;
+}
+#carpick { background: rgba(6,9,18,0.9); }

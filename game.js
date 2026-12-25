@@ -12,6 +12,11 @@ var playBtn = $('playBtn'), againBtn = $('againBtn'), homeBtn = $('homeBtn');
 var bestEl = $('best'), resultEl = $('result');
 
 // ---------- constants ----------
+var CAR_IMG = ['assets/vanta.png', 'assets/ion.png', 'assets/neon.png', 'assets/ember.png'].map(function (s) {
+  var im = new Image(); im.src = s; return im;
+});
+var SKY_IMG = new Image(); SKY_IMG.src = 'assets/skyline.jpg';
+function imgOK(i) { return i && i.complete && i.naturalWidth > 0; }
 var SEG_LEN = 200, RUMBLE = 3, LANES = 3, ROAD_W = 2200, DRAW_DIST = 200;
 var CAM_H = 1050, FOV = 100, FOG_DENSITY = 4, CENTRIFUGAL = 0.32;
 var CAM_DEPTH = 1 / Math.tan((FOV / 2) * Math.PI / 180);
@@ -27,9 +32,20 @@ var NAVY = '#0B1020';
 var GOLD = '#D6AE55';
 var DANGER = '#FF4D5E';
 
-var COLOR_LIGHT = { road: '#141B33', grass: '#0A0F1E', rumble: '#2A3A5C', lane: 'rgba(198,249,31,0.22)' };
-var COLOR_DARK  = { road: '#111830', grass: '#080C19', rumble: '#1B2740', lane: 'rgba(198,249,31,0.10)' };
+var COLOR_LIGHT = { road: '#141B33', grass: '#0A0F1E', rumble: '#2A3A5C', lane: 'rgba(226,232,244,0.6)' };
+var COLOR_DARK  = { road: '#111830', grass: '#080C19', rumble: '#1B2740', lane: 'rgba(226,232,244,0.02)' };
 var COLOR_START = { road: '#1B2C4A', grass: '#0A0F1E', rumble: LIME, lane: 'rgba(255,255,255,0.45)' };
+function hexShades(hex, steps) {
+  var out = [], c = parseInt(hex.slice(1), 16), r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+  for (var i = 0; i < steps; i++) {
+    var f = 0.82 + i * 0.12;
+    var cl = function (v) { return Math.max(0, Math.min(255, Math.round(v * f))); };
+    out.push('rgb(' + cl(r) + ',' + cl(g) + ',' + cl(b) + ')');
+  }
+  return out;
+}
+var ROAD_SHADES_L = hexShades(COLOR_LIGHT.road, 4);
+var ROAD_SHADES_D = hexShades(COLOR_DARK.road, 4);
 
 var store = {
   get: function (k, d) {
@@ -156,6 +172,7 @@ function addSegment(curve, y) {
     p2: { world: { y: y, z: (n + 1) * SEG_LEN }, camera: {}, screen: {} },
     curve: curve,
     colorSet: Math.floor(n / RUMBLE) % 2 ? COLOR_DARK : COLOR_LIGHT,
+    shade: (n * 2654435761 >>> 0) % 4,
     sprites: [],
     items: []
   });
@@ -289,7 +306,7 @@ function buildRivals() {
       offset: lane,
       target: lane,
       wobbleT: rand(1.5, 4),
-      spec: { body: RIVAL_BODY[i % RIVAL_BODY.length], accent: '#0E1526', light: '#FF3B4E' },
+      spec: { body: RIVAL_BODY[i % RIVAL_BODY.length], accent: '#0E1526', light: '#FF3B4E', sprite: (i + 1) % 4 },
       ahead: true
     });
   }
@@ -432,11 +449,17 @@ function renderCarPick() {
   if (cv) {
     var cc = cv.getContext('2d');
     cc.clearRect(0, 0, cv.width, cv.height);
-    cc.fillStyle = 'rgba(255,255,255,0.04)';
+    cc.fillStyle = 'rgba(255,255,255,0.05)';
     cc.beginPath();
-    cc.ellipse(150, 112, 95, 10, 0, 0, Math.PI * 2);
+    cc.ellipse(150, 116, 100, 11, 0, 0, Math.PI * 2);
     cc.fill();
-    modernCar(cc, 150, 108, 150, car);
+    var pv = CAR_IMG[carIdx % CAR_IMG.length];
+    if (imgOK(pv)) {
+      var dw2 = 216, dh2 = dw2 * pv.height / pv.width;
+      cc.drawImage(pv, 150 - dw2 / 2, 114 - dh2, dw2, dh2);
+    } else {
+      modernCar(cc, 150, 108, 150, car);
+    }
   }
 }
 function saveCar() { store.set('mr2_car', carIdx); }
@@ -753,7 +776,8 @@ function renderSegment(seg) {
   var r1 = s1.w / 6, r2 = s2.w / 6;
   poly(s1.x - s1.w - r1, s1.y, s1.x - s1.w, s1.y, s2.x - s2.w, s2.y, s2.x - s2.w - r2, s2.y, c.rumble);
   poly(s1.x + s1.w + r1, s1.y, s1.x + s1.w, s1.y, s2.x + s2.w, s2.y, s2.x + s2.w + r2, s2.y, c.rumble);
-  poly(s1.x - s1.w, s1.y, s1.x + s1.w, s1.y, s2.x + s2.w, s2.y, s2.x - s2.w, s2.y, c.road);
+  var rc = seg.shade === undefined ? c.road : (c === COLOR_LIGHT ? ROAD_SHADES_L : ROAD_SHADES_D)[seg.shade];
+  poly(s1.x - s1.w, s1.y, s1.x + s1.w, s1.y, s2.x + s2.w, s2.y, s2.x - s2.w, s2.y, rc);
   if (s1.w > 18) {
     var lw1 = s1.w * 2 / LANES, lw2 = s2.w * 2 / LANES;
     var mw1 = s1.w / 32, mw2 = s2.w / 32;
@@ -762,6 +786,12 @@ function renderSegment(seg) {
       var mx1 = l1 + lw1 * l, mx2 = l2 + lw2 * l;
       poly(mx1 - mw1, s1.y, mx1 + mw1, s1.y, mx2 + mw2, s2.y, mx2 - mw2, s2.y, c.lane);
     }
+  }
+  if (s1.w > 14) {
+    var ew1 = Math.max(1, s1.w / 42), ew2 = Math.max(1, s2.w / 42);
+    var elc = 'rgba(226,232,244,0.42)';
+    poly(s1.x - s1.w + ew1, s1.y, s1.x - s1.w + ew1 * 2.4, s1.y, s2.x - s2.w + ew2 * 2.4, s2.y, s2.x - s2.w + ew2, s2.y, elc);
+    poly(s1.x + s1.w - ew1 * 2.4, s1.y, s1.x + s1.w - ew1, s1.y, s2.x + s2.w - ew2, s2.y, s2.x + s2.w - ew2 * 2.4, s2.y, elc);
   }
   if (seg.fog < 0.995) {
     ctx.fillStyle = 'rgba(11,16,32,' + (1 - seg.fog).toFixed(3) + ')';
@@ -779,11 +809,26 @@ function drawPole(seg, sprite) {
   ctx.fillStyle = '#2A3A5C';
   ctx.fillRect(x - pw / 2, s.y - ph, pw, ph);
   ctx.save();
-  ctx.shadowColor = LIME;
+  ctx.shadowColor = 'rgba(255,205,120,0.9)';
   ctx.shadowBlur = 14;
-  ctx.fillStyle = LIME;
+  ctx.fillStyle = '#FFD68C';
   ctx.fillRect(x - pw * 1.8, s.y - ph, pw * 3.6, Math.max(2, ph * 0.05));
   ctx.restore();
+  if (ph > 26) {
+    var hg = ctx.createRadialGradient(x, s.y - ph, 0, x, s.y - ph, ph * 0.55);
+    hg.addColorStop(0, 'rgba(255,214,140,0.28)');
+    hg.addColorStop(1, 'rgba(255,214,140,0)');
+    ctx.fillStyle = hg;
+    ctx.beginPath();
+    ctx.arc(x, s.y - ph, ph * 0.55, 0, Math.PI * 2);
+    ctx.fill();
+    var rl = Math.max(12, ph * 0.4);
+    var rf = ctx.createLinearGradient(0, s.y, 0, s.y + rl);
+    rf.addColorStop(0, 'rgba(255,214,140,0.15)');
+    rf.addColorStop(1, 'rgba(255,214,140,0)');
+    ctx.fillStyle = rf;
+    ctx.fillRect(x - ph * 0.09, s.y, ph * 0.18, rl);
+  }
   ctx.globalAlpha = 1;
 }
 
@@ -899,14 +944,24 @@ function drawCarSprite(seg, car) {
     ctx.globalAlpha = 1;
   } else {
     ctx.globalAlpha = seg.fog;
-    modernCar(ctx, x + w / 2, y, w, car.spec);
+    var img = car.spec && typeof car.spec.sprite === 'number' ? CAR_IMG[car.spec.sprite] : null;
+    if (imgOK(img)) {
+      var dh = w * img.height / img.width;
+      ctx.fillStyle = 'rgba(0,0,0,0.42)';
+      ctx.beginPath();
+      ctx.ellipse(x + w / 2, y, w * 0.5, w * 0.07, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.drawImage(img, x, y - dh, w, dh);
+    } else {
+      modernCar(ctx, x + w / 2, y, w, car.spec);
+    }
     ctx.globalAlpha = 1;
   }
   ctx.restore();
 }
 
 function drawPlayer() {
-  var pw = Math.min(W * 0.26, 200);
+  var pw = Math.min(W * 0.3, 224);
   var px = W / 2;
   var py = H - Math.max(78, H * 0.125);
   var lean = steerInput() * 0.055;
@@ -934,7 +989,17 @@ function drawPlayer() {
     }
     ctx.restore();
   }
-  modernCar(ctx, px, py, pw, spec);
+  var pimg = CAR_IMG[carIdx % CAR_IMG.length];
+  if (imgOK(pimg)) {
+    var ph2 = pw * pimg.height / pimg.width;
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.beginPath();
+    ctx.ellipse(px, py, pw * 0.5, pw * 0.07, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.drawImage(pimg, px - pw / 2, py - ph2, pw, ph2);
+  } else {
+    modernCar(ctx, px, py, pw, spec);
+  }
   ctx.restore();
 }
 
@@ -945,6 +1010,24 @@ function drawSky(time) {
   grad.addColorStop(1, '#131B36');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H / 2 + 2);
+  if (imgOK(SKY_IMG)) {
+    var ih = Math.round(H * 0.46);
+    var dw3 = Math.round(ih * SKY_IMG.width / SKY_IMG.height);
+    var off3 = ((G ? G.skyOffset : 0) * 40 + (G ? G.playerX : 0) * 90);
+    off3 = ((off3 % dw3) + dw3) % dw3;
+    var y3 = H / 2 - ih + 10;
+    ctx.drawImage(SKY_IMG, -off3, y3, dw3, ih);
+    ctx.drawImage(SKY_IMG, -off3 + dw3, y3, dw3, ih);
+    if (-off3 + dw3 * 2 < W) ctx.drawImage(SKY_IMG, -off3 + dw3 * 2, y3, dw3, ih);
+    ctx.fillStyle = 'rgba(5,8,18,0.20)';
+    ctx.fillRect(0, 0, W, H / 2 + 2);
+    var hb = ctx.createLinearGradient(0, H / 2 - 70, 0, H / 2 + 2);
+    hb.addColorStop(0, 'rgba(11,16,32,0)');
+    hb.addColorStop(1, 'rgba(11,16,32,0.88)');
+    ctx.fillStyle = hb;
+    ctx.fillRect(0, H / 2 - 70, W, 72);
+  } else {
+  // stars
   // stars
   for (var i = 0; i < stars.length; i++) {
     var st = stars[i];
@@ -970,6 +1053,7 @@ function drawSky(time) {
     var y = H / 2 - skyH + 2;
     ctx.drawImage(skyCv, -off, y);
     ctx.drawImage(skyCv, -off + SW, y);
+  }
   }
   // horizon glow
   var glow = ctx.createLinearGradient(0, H / 2 - 46, 0, H / 2 + 8);
