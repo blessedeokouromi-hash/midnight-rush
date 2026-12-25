@@ -158,3 +158,13 @@ button.cta.locked { filter: grayscale(0.5) brightness(0.75); }
 #rotate .ricon { font-size: 58px; line-height: 1; animation: rotspin 2.2s linear infinite; }
 #rotate p { color: var(--dim); font-weight: 400; letter-spacing: 0.06em; font-size: 13px; max-width: 300px; }
 @keyframes rotspin { to { transform: rotate(360deg); } }
+
+/* Phase 1: setup rows + item HUD */
+.setuprow { display: flex; gap: 6px; width: min(84vw, 320px); margin-top: 8px; }
+.setuprow .chip { flex: 1; padding: 8px 4px; border-radius: 9px; border: 1px solid rgba(226,232,244,0.16); background: rgba(255,255,255,0.035); color: var(--dim); font-family: inherit; font-size: 10px; font-weight: 800; letter-spacing: 0.06em; cursor: pointer; }
+.setuprow .chip.on { border-color: var(--lime); color: var(--lime); background: rgba(198,249,31,0.09); }
+#fire { position: fixed; right: 14px; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); width: 92px; height: 44px; border-radius: 12px; border: 1px solid rgba(38,196,236,0.5); background: rgba(20,40,52,0.82); color: #66D9F2; font-family: inherit; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; z-index: 6; cursor: pointer; }
+#fire.has { background: rgba(38,196,236,0.2); box-shadow: 0 0 14px rgba(38,196,236,0.35); }
+#drift { position: fixed; right: 122px; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); width: 74px; height: 44px; border-radius: 12px; border: 1px solid rgba(226,232,244,0.3); background: rgba(12,18,32,0.8); color: var(--text); font-family: inherit; font-size: 11px; font-weight: 800; z-index: 6; cursor: pointer; }
+#drift.on { border-color: var(--lime); color: var(--lime); }
+#brake { position: fixed; right: 122px; bottom: calc(env(safe-area-inset-bottom, 0px) + 44px); width: 74px; height: 44px; border-radius: 12px; border: 1px solid rgba(255,77,94,0.45); background: rgba(30,12,16,0.8); color: var(--danger); font-family: inherit; font-size: 11px; font-weight: 800; z-index: 6; cursor: pointer; }
