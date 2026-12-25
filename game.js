@@ -18,7 +18,9 @@ var CAR_IMG = ['assets/vanta.png', 'assets/ion.png', 'assets/neon.png', 'assets/
   im.onload = function () { try { renderCarPick(); } catch (e) {} };
   return im;
 });
-var SKY_IMG = new Image(); SKY_IMG.src = 'assets/skyline.jpg';
+var SKY_SRC = ['assets/skyline.jpg', 'assets/tropic.jpg', 'assets/volcano.jpg'];
+var SKY_IMGS = SKY_SRC.map(function (s) { var im = new Image(); im.src = s; return im; });
+var SKY_IMG = SKY_IMGS[0];
 function imgOK(i) { return i && i.complete && i.naturalWidth > 0; }
 var SEG_LEN = 200, RUMBLE = 3, LANES = 3, ROAD_W = 2200, DRAW_DIST = 200;
 var CAM_H = 1050, FOV = 100, FOG_DENSITY = 4, CENTRIFUGAL = 0.32;
@@ -1804,15 +1806,16 @@ function drawSky(time) {
   grad.addColorStop(1, '#131B36');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H / 2 + 2);
-  if (imgOK(SKY_IMG)) {
+  var skyImg = SKY_IMGS[G ? G.track : 0] || SKY_IMGS[0];
+  if (imgOK(skyImg)) {
     var ih = Math.round(H * 0.46);
-    var dw3 = Math.round(ih * SKY_IMG.width / SKY_IMG.height);
+    var dw3 = Math.round(ih * skyImg.width / skyImg.height);
     var off3 = ((G ? G.skyOffset : 0) * 40 + (G ? G.playerX : 0) * 90);
     off3 = ((off3 % dw3) + dw3) % dw3;
     var y3 = H / 2 - ih + 10;
-    ctx.drawImage(SKY_IMG, -off3, y3, dw3, ih);
-    ctx.drawImage(SKY_IMG, -off3 + dw3, y3, dw3, ih);
-    if (-off3 + dw3 * 2 < W) ctx.drawImage(SKY_IMG, -off3 + dw3 * 2, y3, dw3, ih);
+    ctx.drawImage(skyImg, -off3, y3, dw3, ih);
+    ctx.drawImage(skyImg, -off3 + dw3, y3, dw3, ih);
+    if (-off3 + dw3 * 2 < W) ctx.drawImage(skyImg, -off3 + dw3 * 2, y3, dw3, ih);
     ctx.fillStyle = 'rgba(5,8,18,0.20)';
     ctx.fillRect(0, 0, W, H / 2 + 2);
     var hb = ctx.createLinearGradient(0, H / 2 - 70, 0, H / 2 + 2);
