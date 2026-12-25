@@ -36,7 +36,7 @@ var DANGER = '#FF4D5E';
 
 var COLOR_LIGHT = { road: '#141B33', grass: '#0A0F1E', rumble: '#2A3A5C', lane: 'rgba(226,232,244,0.6)' };
 var COLOR_DARK  = { road: '#111830', grass: '#080C19', rumble: '#1B2740', lane: 'rgba(226,232,244,0.02)' };
-var COLOR_START = { road: '#1B2C4A', grass: '#0A0F1E', rumble: LIME, lane: 'rgba(255,255,255,0.45)' };
+var COLOR_START = { road: '#16203C', grass: '#0A0F1E', rumble: '#243354', lane: 'rgba(226,232,244,0.35)' };
 function hexShades(hex, steps) {
   var out = [], c = parseInt(hex.slice(1), 16), r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
   for (var i = 0; i < steps; i++) {
@@ -211,7 +211,10 @@ function buildTrack() {
     var s = SECTIONS[i];
     addRoad(s[0], s[1], s[2], s[3], s[4]);
   }
-  for (i = 0; i < 5; i++) segments[i].colorSet = COLOR_START;
+  for (i = 0; i < 5; i++) {
+    segments[i].colorSet = COLOR_START;
+    segments[i].isStartBand = (i === 2 || i === 3);
+  }
   // neon light poles, alternating sides
   for (i = 20; i < segments.length; i += 22) {
     segments[i].sprites.push({ type: 'pole', offset: (Math.floor(i / 22) % 2 === 0) ? -1.45 : 1.45 });
@@ -794,6 +797,21 @@ function renderSegment(seg) {
     var elc = 'rgba(226,232,244,0.42)';
     poly(s1.x - s1.w + ew1, s1.y, s1.x - s1.w + ew1 * 2.4, s1.y, s2.x - s2.w + ew2 * 2.4, s2.y, s2.x - s2.w + ew2, s2.y, elc);
     poly(s1.x + s1.w - ew1 * 2.4, s1.y, s1.x + s1.w - ew1, s1.y, s2.x + s2.w - ew2, s2.y, s2.x + s2.w - ew2 * 2.4, s2.y, elc);
+  }
+  if (seg.isStartBand && s1.w > 6) {
+    var bandCols = 12, bandRows = 2, bandLen = 0.10;
+    for (var bq = 0; bq < bandCols; bq++) {
+      for (var bp = 0; bp < bandRows; bp++) {
+        if ((bq + bp) % 2) continue;
+        var bx1 = lerp(s1.x - s1.w, s1.x + s1.w, bq / bandCols);
+        var bx2 = lerp(s1.x - s1.w, s1.x + s1.w, (bq + 1) / bandCols);
+        var bx3 = lerp(s2.x - s2.w, s2.x + s2.w, (bq + 1) / bandCols);
+        var bx4 = lerp(s2.x - s2.w, s2.x + s2.w, bq / bandCols);
+        var by1 = lerp(s1.y, s2.y, bp / bandRows * bandLen);
+        var by2 = lerp(s1.y, s2.y, (bp + 1) / bandRows * bandLen);
+        poly(bx1, by1, bx2, by1, bx3, by2, bx4, by2, '#EDF2FF');
+      }
+    }
   }
   if (seg.fog < 0.995) {
     ctx.fillStyle = 'rgba(11,16,32,' + (1 - seg.fog).toFixed(3) + ')';
