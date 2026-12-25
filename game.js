@@ -2005,3 +2005,20 @@ if ('serviceWorker' in navigator) {
   });
 }
 })();
+
+// dev-only FPS meter, active only with ?dev=1 in the URL
+if (/[?&]dev=1/.test(location.search)) {
+  var devFps = document.createElement('div');
+  devFps.style.cssText = 'position:fixed;top:2px;left:50%;transform:translateX(-50%);z-index:99;color:#B4FF39;font:700 11px monospace;background:rgba(0,0,0,0.55);padding:2px 8px;border-radius:6px;';
+  document.body.appendChild(devFps);
+  var devFrames = 0, devLast = performance.now();
+  (function devTick() {
+    requestAnimationFrame(devTick);
+    devFrames++;
+    var now = performance.now();
+    if (now - devLast >= 1000) {
+      devFps.textContent = Math.round(devFrames * 1000 / (now - devLast)) + ' FPS';
+      devFrames = 0; devLast = now;
+    }
+  })();
+}
