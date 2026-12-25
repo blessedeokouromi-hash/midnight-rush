@@ -115,10 +115,21 @@ h2.lost { color: var(--danger); text-shadow: 0 0 24px rgba(255,77,94,0.35); }
 .carmeta { text-align: center; min-width: 150px; }
 #carName { font-weight: 800; letter-spacing: 0.08em; color: var(--text); font-size: 15px; }
 #carBlurb { color: var(--dim); font-size: 12px; margin-top: 2px; }
-#carStats { display: flex; gap: 16px; margin-top: 10px; }
-.stat { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.stat span { font-size: 9px; letter-spacing: 0.14em; color: var(--dim); }
-.stat i { display: block; width: 54px; height: 4px; border-radius: 2px; background: rgba(138,148,184,0.25); }
+#carStats { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; width: min(84vw, 300px); }
+.stat { display: flex; align-items: center; gap: 8px; }
+.stat span { font-size: 9px; letter-spacing: 0.12em; color: var(--dim); width: 88px; text-align: left; flex: none; }
+.stat i { flex: 1; height: 5px; border-radius: 2px; background: rgba(138,148,184,0.25); }
+.pips { display: flex; gap: 2px; flex: none; }
+.pips b { width: 5px; height: 9px; border-radius: 1px; background: rgba(138,148,184,0.3); }
+.pips b.on { background: var(--lime); box-shadow: 0 0 6px rgba(198,249,31,0.6); }
+.upbtn { flex: none; border: 1px solid rgba(198,249,31,0.45); background: rgba(198,249,31,0.1); color: var(--lime); font-weight: 800; font-size: 11px; padding: 3px 8px; border-radius: 6px; cursor: pointer; }
+.maxed { flex: none; font-size: 9px; font-weight: 800; letter-spacing: 0.1em; color: rgba(138,148,184,0.75); }
+.unlockbtn { margin-top: 4px; padding: 11px; font-weight: 900; letter-spacing: 0.08em; color: #0A0F1C; background: linear-gradient(180deg, #E4FF7A, #C6F91F); border: 0; border-radius: 10px; cursor: pointer; box-shadow: 0 6px 22px rgba(198,249,31,0.25); font-size: 13px; }
+#shopMsg { min-height: 14px; font-size: 11px; color: var(--danger); opacity: 0; transition: opacity 0.25s; }
+#shopMsg.show { opacity: 1; }
+#coinsBadge { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 8px; padding: 7px 14px; border: 1px solid rgba(198,249,31,0.4); border-radius: 999px; color: var(--lime); font-weight: 800; font-size: 13px; letter-spacing: 0.04em; background: rgba(198,249,31,0.06); }
+#coinsBadge i { width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #EFFF9A, #C6F91F 60%, #86A81A); box-shadow: 0 0 10px rgba(198,249,31,0.7); }
+button.cta.locked { filter: grayscale(0.5) brightness(0.75); }
 #board { margin-top: 14px; font-size: 12px; color: var(--dim); line-height: 1.9; max-width: 340px; }
 #board b { color: var(--text); font-weight: 700; }
 .boardtitle { letter-spacing: 0.16em; color: var(--lime); font-size: 11px; margin-bottom: 2px; }

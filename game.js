@@ -59,6 +59,9 @@ var store = {
 
 var stats = store.get('mr2_stats', { best: null, wins: 0 });
 if (!stats || typeof stats !== 'object') stats = { best: null, wins: 0 };
+if (typeof stats.coins !== 'number') stats.coins = 250;
+if (!Array.isArray(stats.owned) || !stats.owned.length) stats.owned = [0];
+if (!stats.upg || typeof stats.upg !== 'object') stats.upg = {};
 var ghost = store.get('mr2_ghost', null);
 
 // ---------- cars ----------
@@ -70,6 +73,22 @@ var CARS = [
 ];
 var carIdx = store.get('mr2_car', 0) % CARS.length;
 if (carIdx < 0 || carIdx >= CARS.length) carIdx = 0;
+if (stats.owned.indexOf(carIdx) < 0) stats.owned.push(carIdx);
+
+// ---------- coins & shop ----------
+var CAR_PRICE = [0, 1500, 2500, 4000];
+var UPG_MAX = 5;
+function owns(i) { return stats.owned.indexOf(i) >= 0; }
+function saveStats() { store.set('mr2_stats', stats); }
+function upgOf(i) { if (!stats.upg[i] || typeof stats.upg[i] !== 'object') stats.upg[i] = { a: 0, t: 0, s: 0 }; return stats.upg[i]; }
+function upgCost(lvl) { return 200 + lvl * 200; }
+function effCar(i) {
+  var c = CARS[i], u = upgOf(i);
+  return { id: c.id, name: c.name, body: c.body, dark: c.dark, accent: c.accent, light: c.light, startNitro: c.startNitro, blurb: c.blurb,
+    accel: c.accel * (1 + 0.05 * (u.a || 0)), top: c.top * (1 + 0.05 * (u.t || 0)), steer: c.steer * (1 + 0.05 * (u.s || 0)) };
+}
+function updateCoins() { var b = $('coinsBadge'); if (b) b.innerHTML = '<i></i>' + fmtInt(stats.coins) + ' COINS'; }
+function shopMsg(t) { var m = $('shopMsg'); if (!m) return; m.textContent = t; m.classList.add('show'); clearTimeout(shopMsg._t); shopMsg._t = setTimeout(function () { m.classList.remove('show'); }, 1900); }
 var RIVAL_BODY = ['#2E7CF6', '#C9D2E8', '#E23A3A', '#19C6D6', '#8A5CF6', '#F2A62E', '#3E4C66'];
 var SUPA_URL = 'https://ncpquoviqczrxupiihvv.supabase.co';
 var SUPA_ANON = 'sb_publishable_VHgrTvVRHEXMnltKq7at6A_jEd1D-P5';
@@ -289,7 +308,7 @@ var G = null;
 function freshRace() {
   return {
     position: 0, playerX: 0, speed: 0,
-    car: CARS[carIdx],
+    car: effCar(carIdx),
     charges: CARS[carIdx].startNitro, nitroT: 0,
     raceT: 0, laps: 0, overtakes: 0,
     hitCooldown: 0, shake: 0, flash: 0,
@@ -322,6 +341,7 @@ function buildRivals() {
 }
 
 function startRace() {
+  if (!owns(carIdx)) { shopMsg('unlock this car first — win races for coins'); renderCarPick(); return; }
   G = freshRace();
   G.rivals = buildRivals();
   for (var i = 0; i < segments.length; i++) {
@@ -398,10 +418,14 @@ function endRace() {
     store.set('mr2_ghost', ghost);
   }
   if (rank === 1) stats.wins++;
+  var PAYOUT = [600, 400, 300, 200, 150, 100, 75, 50];
+  var earned = (PAYOUT[rank - 1] || 50) + G.overtakes * 30 + (isBest ? 250 : 0);
+  stats.coins += earned;
   store.set('mr2_stats', stats);
 
   var html = '<div class="big">' + ordinal(rank) + '</div>' +
-    '<div class="sub">TIME ' + fmtTime(t) + ' · ' + G.overtakes + ' overtakes</div>';
+    '<div class="sub">TIME ' + fmtTime(t) + ' · ' + G.overtakes + ' overtakes</div>' +
+    '<div class="gold">+' + fmtInt(earned) + ' COINS EARNED</div>';
   if (isBest) html += '<div class="gold">NEW BEST TIME — your ghost now paces ' + fmtTime(t) + '</div>';
   else if (stats.best) html += '<div class="sub">best: ' + fmtTime(stats.best) + '</div>';
   resultEl.innerHTML = html;
@@ -442,16 +466,32 @@ function renderMenu() {
 }
 
 function renderCarPick() {
-  var car = CARS[carIdx];
+  var car = CARS[carIdx], eff = effCar(carIdx), locked = !owns(carIdx), u = upgOf(carIdx);
   $('carName').textContent = car.name;
-  $('carBlurb').textContent = car.blurb;
-  var bars = [['SPEED', car.top], ['LAUNCH', car.accel], ['GRIP', car.steer]];
+  $('carBlurb').textContent = locked ? car.blurb + ' · locked' : car.blurb;
+  var rows = [['ACCELERATION', eff.accel, 'a'], ['TOP SPEED', eff.top, 't'], ['HANDLING', eff.steer, 's'], ['NITRO', car.startNitro, null]];
   var html = '';
-  for (var i = 0; i < bars.length; i++) {
-    var pct = clamp(Math.round((bars[i][1] - 0.85) * 350), 18, 100);
-    html += '<div class="stat"><span>' + bars[i][0] + '</span><i style="background:linear-gradient(90deg,#C6F91F ' + pct + '%,rgba(138,148,184,0.25) ' + pct + '%)"></i></div>';
+  for (var i = 0; i < rows.length; i++) {
+    var pct = clamp(Math.round((rows[i][1] - 0.8) * 320), 18, 100);
+    html += '<div class="stat"><span>' + rows[i][0] + '</span><i style="background:linear-gradient(90deg,#C6F91F ' + pct + '%,rgba(138,148,184,0.25) ' + pct + '%)"></i>';
+    if (locked) { html += '</div>'; continue; }
+    if (rows[i][2]) {
+      var lvl = u[rows[i][2]] || 0, pips = '';
+      for (var p = 0; p < UPG_MAX; p++) pips += '<b class="' + (p < lvl ? 'on' : '') + '"></b>';
+      html += '<em class="pips">' + pips + '</em>' + (lvl < UPG_MAX
+        ? '<button class="upbtn" data-act="up" data-car="' + carIdx + '" data-key="' + rows[i][2] + '">+' + fmtInt(upgCost(lvl)) + '</button>'
+        : '<span class="maxed">MAX</span>');
+    } else {
+      html += '<em class="pips"><b class="on"></b><b class="on"></b></em><span class="maxed">×' + car.startNitro + '</span>';
+    }
+    html += '</div>';
   }
+  if (locked) html += '<button class="unlockbtn" data-act="buy" data-car="' + carIdx + '">UNLOCK — ' + fmtInt(CAR_PRICE[carIdx]) + ' COINS</button>';
+  html += '<div id="shopMsg"></div>';
   $('carStats').innerHTML = html;
+  updateCoins();
+  playBtn.textContent = locked ? 'UNLOCK ' + car.name.split(' ')[0] + ' FIRST' : 'START RACE';
+  playBtn.classList.toggle('locked', locked);
   var cv = $('carCanvas');
   if (cv) {
     var cc = cv.getContext('2d');
@@ -721,6 +761,28 @@ againBtn.addEventListener('click', startRace);
 homeBtn.addEventListener('click', toMenu);
 $('carPrev').addEventListener('click', function () { carIdx = (carIdx + CARS.length - 1) % CARS.length; saveCar(); renderCarPick(); });
 $('carNext').addEventListener('click', function () { carIdx = (carIdx + 1) % CARS.length; saveCar(); renderCarPick(); });
+
+$('carStats').addEventListener('click', function (e) {
+  var b = e.target.closest ? e.target.closest('[data-act]') : null;
+  if (!b) return;
+  var act = b.getAttribute('data-act'), ci = parseInt(b.getAttribute('data-car'), 10) || 0;
+  if (act === 'buy') {
+    if (owns(ci)) { carIdx = ci; saveCar(); renderCarPick(); return; }
+    var price = CAR_PRICE[ci];
+    if (stats.coins >= price) {
+      stats.coins -= price; stats.owned.push(ci); saveStats(); updateCoins();
+      carIdx = ci; saveCar(); renderCarPick(); beep(880, 0.12, 'square', 0.05);
+    } else shopMsg('need ' + fmtInt(price - stats.coins) + ' more coins — win races to earn');
+  } else if (act === 'up') {
+    var u = upgOf(ci), key = b.getAttribute('data-key'), lvl = u[key] || 0;
+    if (lvl >= UPG_MAX) return;
+    var cost = upgCost(lvl);
+    if (stats.coins >= cost) {
+      stats.coins -= cost; u[key] = lvl + 1; saveStats(); updateCoins();
+      renderCarPick(); beep(880, 0.12, 'square', 0.05);
+    } else shopMsg('need ' + fmtInt(cost - stats.coins) + ' more coins');
+  }
+});
 $('saveScore').addEventListener('click', function () {
   var s = supaInit();
   var msg = $('saveMsg');
