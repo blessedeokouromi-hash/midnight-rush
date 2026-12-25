@@ -265,6 +265,7 @@ var G = null;
 function freshRace() {
   return {
     position: 0, playerX: 0, speed: 0,
+    car: CARS[carIdx],
     charges: CARS[carIdx].startNitro, nitroT: 0,
     raceT: 0, laps: 0, overtakes: 0,
     hitCooldown: 0, shake: 0, flash: 0,
