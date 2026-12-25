@@ -924,6 +924,7 @@ function drawCarSprite(seg, car) {
   var sw = lerp(s1.w, s2.w, pct);
   var w = sw * 0.45;
   if (w < 3 || w > W) return;
+  if (car.ghost && w > 250) return; // ghost fades out before it dwarfs the screen at the camera
   var x = lerp(s1.x, s2.x, pct) + sw * car.offset - w / 2;
   var y = lerp(s1.y, s2.y, pct);
   var h = w * 0.75;
@@ -936,7 +937,7 @@ function drawCarSprite(seg, car) {
     ctx.clip();
   }
   if (car.ghost) {
-    ctx.globalAlpha = 0.4;
+    ctx.globalAlpha = 0.4 * Math.max(0, Math.min(1, (250 - w) / 120));
     ctx.strokeStyle = LIME;
     ctx.lineWidth = Math.max(1, w * 0.03);
     rrPath(x, y - h, w, h, w * 0.14);
