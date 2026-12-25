@@ -244,6 +244,8 @@ function resize() {
   canvas.style.width = W + 'px';
   canvas.style.height = H + 'px';
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = '#0A0F1E';
+  ctx.fillRect(0, 0, W, H);
   buildSkyline();
 }
 window.addEventListener('resize', resize);
@@ -1100,6 +1102,8 @@ function speedStreaks() {
 function draw(time) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   drawSky(time);
+  ctx.fillStyle = '#0A0F1E';
+  ctx.fillRect(0, H / 2, W, H / 2);
   if (G) {
     if (G.shake > 0) {
       var s = G.shake * 6;
@@ -1201,12 +1205,14 @@ function frame(ts) {
   var dt = Math.min(0.05, (ts - last) / 1000);
   last = ts;
   var time = ts / 1000;
-  if (G && (state === S.COUNTDOWN || state === S.RACING)) update(dt);
-  if (G && state === S.FINISHED && G.finishDelay > 0) {
-    G.finishDelay -= dt;
-    if (G.finishDelay <= 0) showResults();
-  }
-  draw(time);
+  try {
+    if (G && (state === S.COUNTDOWN || state === S.RACING)) update(dt);
+    if (G && state === S.FINISHED && G.finishDelay > 0) {
+      G.finishDelay -= dt;
+      if (G.finishDelay <= 0) showResults();
+    }
+    draw(time);
+  } catch (e) { /* next frame repaints fully */ }
 }
 
 // ---------- boot ----------

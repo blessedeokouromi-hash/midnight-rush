@@ -33,7 +33,7 @@ html, body {
 #bestline { font-size: 11px; color: var(--dim); margin-top: 2px; }
 
 #progress {
-  position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 124px); left: 50%;
+  position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); left: 50%;
   transform: translateX(-50%); width: min(60vw, 360px); height: 3px;
   background: rgba(138,148,184,0.25); border-radius: 2px;
 }
