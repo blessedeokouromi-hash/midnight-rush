@@ -13,7 +13,9 @@ var bestEl = $('best'), resultEl = $('result');
 
 // ---------- constants ----------
 var CAR_IMG = ['assets/vanta.png', 'assets/ion.png', 'assets/neon.png', 'assets/ember.png'].map(function (s) {
-  var im = new Image(); im.src = s; return im;
+  var im = new Image(); im.src = s;
+  im.onload = function () { try { renderCarPick(); } catch (e) {} };
+  return im;
 });
 var SKY_IMG = new Image(); SKY_IMG.src = 'assets/skyline.jpg';
 function imgOK(i) { return i && i.complete && i.naturalWidth > 0; }
