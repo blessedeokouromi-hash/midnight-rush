@@ -340,7 +340,35 @@ function buildRivals() {
   return arr;
 }
 
+function isPortrait() { return window.innerHeight > window.innerWidth; }
+var rotateEl = null;
+function updateRotate() {
+  if (!rotateEl) rotateEl = $('rotate');
+  if (!rotateEl) return;
+  var inRace = G && (state === S.COUNTDOWN || state === S.RACING);
+  if (inRace && isPortrait()) rotateEl.classList.remove('hidden');
+  else rotateEl.classList.add('hidden');
+}
+window.addEventListener('resize', updateRotate);
+window.addEventListener('orientationchange', updateRotate);
+function goLandscape() {
+  try {
+    var el = document.documentElement;
+    var fs = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (fs && !document.fullscreenElement) { var p = fs.call(el); if (p && p.catch) p.catch(function () {}); }
+  } catch (e) {}
+  try {
+    if (screen.orientation && screen.orientation.lock) {
+      var q = screen.orientation.lock('landscape'); if (q && q.catch) q.catch(function () {});
+    }
+  } catch (e) {}
+}
+function exitLandscape() {
+  try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+  try { if (document.exitFullscreen && document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+}
 function startRace() {
+  goLandscape();
   if (!owns(carIdx)) { shopMsg('unlock this car first — win races for coins'); renderCarPick(); return; }
   G = freshRace();
   G.rivals = buildRivals();
@@ -446,6 +474,8 @@ function showResults() {
 
 function toMenu() {
   state = S.MENU;
+  exitLandscape();
+  updateRotate();
   hud.classList.add('hidden');
   overEl.classList.add('hidden');
   nitroBtn.classList.add('hidden');
@@ -1268,7 +1298,7 @@ function frame(ts) {
   last = ts;
   var time = ts / 1000;
   try {
-    if (G && (state === S.COUNTDOWN || state === S.RACING)) update(dt);
+    if (G && (state === S.COUNTDOWN || state === S.RACING) && !isPortrait()) update(dt);
     if (G && state === S.FINISHED && G.finishDelay > 0) {
       G.finishDelay -= dt;
       if (G.finishDelay <= 0) showResults();

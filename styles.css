@@ -148,3 +148,13 @@ button.cta.locked { filter: grayscale(0.5) brightness(0.75); }
     url('assets/skyline.jpg') center / cover no-repeat;
 }
 #carpick { background: rgba(6,9,18,0.9); }
+
+#rotate {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  background: rgba(10, 15, 30, 0.96); color: var(--lime);
+  font-weight: 900; letter-spacing: 0.14em; font-size: 18px; text-align: center; padding: 24px;
+}
+#rotate .ricon { font-size: 58px; line-height: 1; animation: rotspin 2.2s linear infinite; }
+#rotate p { color: var(--dim); font-weight: 400; letter-spacing: 0.06em; font-size: 13px; max-width: 300px; }
+@keyframes rotspin { to { transform: rotate(360deg); } }
