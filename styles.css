@@ -98,3 +98,32 @@ h2.lost { color: var(--danger); text-shadow: 0 0 24px rgba(255,77,94,0.35); }
 .sub { color: var(--dim); font-size: 14px; margin: 10px 0 2px; }
 .gold { color: var(--gold); font-weight: 700; font-size: 14px; margin-top: 10px; }
 .hidden { display: none !important; }
+
+/* ---- v2.1: car picker, leaderboard, save score ---- */
+.screen { overflow-y: auto; }
+#carpick { margin: 4px 0 18px; display: flex; flex-direction: column; align-items: center; }
+#carCanvas { width: 240px; height: 104px; }
+.carrow { display: flex; align-items: center; gap: 14px; margin-top: 2px; }
+.carrow button {
+  width: 40px; height: 40px; border-radius: 50%; flex: none;
+  border: 1px solid rgba(138,148,184,0.4); background: rgba(255,255,255,0.05);
+  color: var(--text); font-size: 22px; cursor: pointer; line-height: 1;
+}
+.carmeta { text-align: center; min-width: 150px; }
+#carName { font-weight: 800; letter-spacing: 0.08em; color: var(--text); font-size: 15px; }
+#carBlurb { color: var(--dim); font-size: 12px; margin-top: 2px; }
+#carStats { display: flex; gap: 16px; margin-top: 10px; }
+.stat { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.stat span { font-size: 9px; letter-spacing: 0.14em; color: var(--dim); }
+.stat i { display: block; width: 54px; height: 4px; border-radius: 2px; background: rgba(138,148,184,0.25); }
+#board { margin-top: 14px; font-size: 12px; color: var(--dim); line-height: 1.9; max-width: 340px; }
+#board b { color: var(--text); font-weight: 700; }
+.boardtitle { letter-spacing: 0.16em; color: var(--lime); font-size: 11px; margin-bottom: 2px; }
+.dimline { color: rgba(138,148,184,0.7); }
+#scoreName {
+  margin-top: 14px; width: min(80vw, 300px); padding: 12px 14px;
+  border-radius: 12px; border: 1px solid rgba(138,148,184,0.4);
+  background: rgba(255,255,255,0.05); color: var(--text); font-size: 14px; text-align: center;
+}
+#scoreName::placeholder { color: rgba(138,148,184,0.6); }
+#saveMsg { font-size: 12px; color: var(--dim); margin-top: 6px; min-height: 16px; }

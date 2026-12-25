@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Midnight Rush</title>
-<meta name="description" content="A neon night circuit racer. Race 7 rivals, grab nitro, beat your ghost.">
+<meta name="description" content="A neon night circuit racer. Pick your modern supercar, race 7 rivals, grab nitro, beat your ghost.">
 <meta name="theme-color" content="#0B1020">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -32,18 +32,35 @@
 <div id="menu" class="screen">
   <h1>MIDNIGHT<br>RUSH</h1>
   <p class="tag">night circuit racer · 2 laps · 7 rivals · race your ghost</p>
+  <div id="carpick">
+    <canvas id="carCanvas" width="300" height="130"></canvas>
+    <div class="carrow">
+      <button id="carPrev" aria-label="Previous car">&#8249;</button>
+      <div class="carmeta">
+        <div id="carName">VANTA GT</div>
+        <div id="carBlurb"></div>
+      </div>
+      <button id="carNext" aria-label="Next car">&#8250;</button>
+    </div>
+    <div id="carStats"></div>
+  </div>
   <button id="playBtn" class="cta">START RACE</button>
   <div id="best"></div>
+  <div id="board"></div>
   <p class="hint">hold left / right of the screen to steer · nitro button bottom right · keyboard arrows + space on desktop</p>
 </div>
 
 <div id="over" class="screen hidden">
   <h2 id="overTitle">FINISH</h2>
   <div id="result"></div>
+  <input id="scoreName" maxlength="14" placeholder="Name for the leaderboard">
+  <button id="saveScore" class="ghost-btn">SAVE SCORE TO CLOUD</button>
+  <div id="saveMsg"></div>
   <button id="againBtn" class="cta">RACE AGAIN</button>
   <button id="homeBtn" class="ghost-btn">MENU</button>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="game.js"></script>
 </body>
 </html>

@@ -16,7 +16,9 @@ The original endless lane-dodger build is preserved at `/classic`.
 - Pseudo-3D road engine on HTML5 canvas (segment projection, curves, hills, fog, parallax city skyline). No frameworks, no build step, no assets: every car, pole and skyline is drawn in code.
 - Race: countdown start, 7 AI rivals with rubber-banding, live position + lap + progress bar, bump collisions that slow you, overtake popups.
 - Nitro: pickups on track charge it (max 3), it multiplies speed for ~3s.
+- Modern supercar line-up with car select: VANTA GT (balanced), ION R (top speed), NEON S (launch + grip), EMBER X (double starting nitro). Real stat differences, honest bars.
 - Ghost racing: your best race is recorded (time, distance, steering line) and replayed as a translucent ghost car.
+- Optional global leaderboard on Supabase (free tier): after a race you can post your name, time, position and car. The Supabase anon key is a public client key protected by row-level security; no secrets ship in the bundle.
 - Local records: best time and win count on-device (localStorage). No fake data, no invented users.
 - Design: deep midnight navy `#0B1020`, electric lime `#C6F91F`, gold accents. Night sky, moon, twinkling stars, lit city skyline.
 
